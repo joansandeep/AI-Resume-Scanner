@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Screener</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg,#232526,#414345);
+            min-height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            color: #fff; line-height: 1.6;
+        }
+        .container {
+            background: #1E1E1E; max-width: 850px; width: 90%;
+            border-radius: 12px; box-shadow: 0 0 25px rgba(255,255,255,0.1);
+            padding: 35px; text-align: center; animation: fadeIn 1s ease-in-out;
+        }
+        @keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+        h1 { font-size: 2.2rem; color: #00FFAA; margin-bottom: 25px; }
+        .upload-box {
+            border: 2px dashed #00FFAA; padding: 20px;
+            border-radius: 10px; text-align: center; cursor: pointer;
+            transition: 0.3s;
+        }
+        .upload-box:hover, .upload-box.dragover {
+            background: rgba(0,255,170,0.1);
+        }
+        input[type="file"] { display: none; }
+        .btn {
+            display: inline-block; background: #00FFAA; color: #1E1E1E;
+            border: none; padding: 14px 28px; cursor: pointer;
+            font-size: 1rem; border-radius: 8px; transition: 0.3s; margin-top: 15px;
+        }
+        .btn:hover { background: #00D9A1; }
+        .prediction, .resume-content {
+            margin-top: 25px; padding: 18px; font-size: 1.2rem; color: #00FFAA;
+            background: #292B2E; border-radius: 8px; box-shadow: 0 0 10px rgba(0,255,170,0.2);
+            text-align: left; overflow-y: auto; max-height: 400px; white-space: pre-wrap;
+        }
+        .footer { margin-top: 30px; font-size: 0.9rem; color: #bbb; }
+        .flash { padding: 10px; margin-top: 15px; border-radius: 5px; }
+        .flash.success { background: rgba(0,255,170,0.2); color: #00FFAA; }
+        .flash.error, .flash.danger { background: rgba(255,0,0,0.2); color: #FF5A5A; }
+        .flash.warning { background: rgba(255,255,0,0.2); color: #FFD700; }
+        @media (max-width: 768px) {
+            .container { padding: 25px; }
+            h1 { font-size: 1.8rem; }
+            .btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI Resume Screener</h1>
+        <form action="/" method="post" enctype="multipart/form-data" autocomplete="off">
+            <label class="upload-box" for="resume" id="drop-zone">
+                Click or Drag to Upload Resume
+            </label>
+            <input type="file" name="resume" id="resume" accept=".pdf,.docx,.txt" required>
+            <span id="file-selected" style="display:block; margin-top:10px; color:#00FFAA;"></span>
+            <button class="btn" type="submit">Upload</button>
+        </form>
+
+        {% if prediction %}
+        <div class="prediction">
+            <strong>Prediction:</strong>
+            {% if prediction is iterable and prediction is not string %}
+                {{ prediction|join(", ") }}
+            {% else %}
+                {{ prediction }}
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if resume_content %}
+        <div class="resume-content">
+            <h2>Extracted Resume Content:</h2>
+            <pre>{{ resume_content|e }}</pre>
+        </div>
+        {% endif %}
+
+        <div class="footer">
+            &copy; 2025 AI Resume Screener | Developed by Joan Sandeep Larson and Albin Biju
+        </div>
+    </div>
+
+    <script>
+        // Drag and drop UI highlight
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('resume');
+        const fileSelected = document.getElementById('file-selected');
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('dragover');
+        });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) {
+                fileInput.files = e.dataTransfer.files;
+                fileSelected.textContent = "Selected: " + e.dataTransfer.files[0].name;
+            }
+        });
+        // Show selected filename when picked by dialog
+        fileInput.addEventListener('change', function() {
+            if (fileInput.files && fileInput.files[0]) {
+                fileSelected.textContent = "Selected: " + fileInput.files[0].name;
+            } else {
+                fileSelected.textContent = "";
+            }
+        });
+    </script>
+</body>
+</html>
